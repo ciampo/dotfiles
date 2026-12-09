@@ -1,0 +1,64 @@
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+{{- if .sshSigningKey }}
+	signingkey = {{ .sshSigningKey }}
+
+# Commits and tags are signed with the GitHub SSH key in 1Password (Touch ID).
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+{{- end }}
+
+[core]
+	editor = vim
+	pager = delta
+[pull]
+	ff = only
+
+# From https://blog.gitbutler.com/how-git-core-devs-configure-git/
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[init]
+	defaultBranch = main
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+	renames = true
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+[fetch]
+	prune = true
+	pruneTags = true
+	all = true
+[merge]
+	conflictStyle = zdiff3
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+{{- if .workGitConfig }}
+
+# Work settings, from the 1Password "dotfiles" note.
+{{ .workGitConfig | trim }}
+{{- end }}

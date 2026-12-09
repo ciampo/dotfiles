@@ -1,0 +1,11 @@
+# Global runtimes. Projects override them with .nvmrc, .node-version,
+# .python-version or a mise.toml file.
+[tools]
+node = "lts"
+python = "latest"
+pnpm = "latest"
+yarn = "1"
+
+[settings]
+# Read .nvmrc / .python-version files, like nvm and pyenv did.
+idiomatic_version_file_enable_tools = ["node", "python"]

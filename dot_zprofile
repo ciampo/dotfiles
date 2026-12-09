@@ -1,0 +1,8 @@
+# Login shells (Terminal, cmux, and apps that start a login shell).
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# mise shims, so GUI apps and non-interactive shells find node/python.
+# Interactive shells switch to `mise activate` in ~/.zshrc.
+eval "$(mise activate zsh --shims)"
+
+export PATH="$HOME/.local/bin:$PATH"

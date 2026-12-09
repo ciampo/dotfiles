@@ -1,0 +1,19 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Plain-text symbols: no Nerd Font needed, so the prompt looks the same in
+# cmux, Terminal, VS Code and Zed.
+[git_branch]
+symbol = ""
+format = "on [$branch(:$remote_branch)]($style) "
+
+[nodejs]
+symbol = "node "
+
+[python]
+symbol = "py "
+
+[package]
+disabled = true
+
+[cmd_duration]
+min_time = 2_000

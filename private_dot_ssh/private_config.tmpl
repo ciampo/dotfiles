@@ -1,0 +1,21 @@
+# Managed by chezmoi. Machine-specific entries go in ~/.ssh/config.local.
+Include ~/.ssh/config.local
+
+# GitHub: key from the 1Password SSH agent (Touch ID).
+# Post-quantum hybrid key exchange and RSA host key only, so no elliptic curve
+# is relied on. These settings fail closed: if GitHub drops one, SSH errors.
+# GitHub's RSA host key: SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s
+# (https://api.github.com/meta).
+Host github.com
+  User git
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+  KexAlgorithms mlkem768x25519-sha256
+  HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256
+  PubkeyAcceptedAlgorithms rsa-sha2-512,rsa-sha2-256
+  UserKnownHostsFile ~/.ssh/known_hosts_github
+  StrictHostKeyChecking yes
+{{- if .workSshConfig }}
+
+# Work hosts, from the 1Password "dotfiles" note. They use the work proxy app's key.
+{{ .workSshConfig | trim }}
+{{- end }}

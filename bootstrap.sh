@@ -1,0 +1,83 @@
+#!/bin/bash
+# Sets up a new Mac from this repo. Run it in Terminal after the steps in
+# docs/new-mac.md, sections 1 and 2:
+#
+#   curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh | bash
+#
+# Safe to run again: every step checks what is already done.
+set -euo pipefail
+
+say()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+wait_for_enter() { read -r -p "$1 Press Enter to continue. " _ </dev/tty; }
+
+[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo "This script is for Apple silicon Macs."; exit 1; }
+
+# ------------------------------------------------------------------ 1. Command Line Tools
+if ! xcode-select -p >/dev/null 2>&1; then
+  say "Installing the Command Line Tools"
+  xcode-select --install || true
+  wait_for_enter "Finish the Command Line Tools installer."
+fi
+
+# ------------------------------------------------------------------ 2. Homebrew
+if [[ ! -x /opt/homebrew/bin/brew ]]; then
+  say "Installing Homebrew (it asks for your Mac password)"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# ------------------------------------------------------------------ 3. 1Password and chezmoi
+say "Installing 1Password, the 1Password CLI and chezmoi"
+if [[ -d /Applications/1Password.app ]]; then
+  brew list --cask 1password >/dev/null 2>&1 || brew install --cask --adopt 1password
+else
+  brew install --cask 1password
+fi
+brew install --cask 1password-cli
+brew install chezmoi
+
+say "1Password"
+cat <<'EOF'
+Before continuing, in the 1Password app (see docs/new-mac.md, section 2):
+  - You are signed in.
+  - Settings → Developer: "Use the SSH agent" and "Integrate with 1Password CLI" are on.
+  - The SSH key item "GitHub" (RSA 4096, Private vault) exists and its public key
+    is on GitHub as an authentication key and a signing key.
+  - The Secure Note "dotfiles" (Private vault) exists (docs/1password-note.md).
+EOF
+wait_for_enter "When all of this is done,"
+until op read "op://Private/dotfiles/notesPlain" >/dev/null 2>&1; do
+  wait_for_enter "The 1Password CLI cannot read the \"dotfiles\" note yet (approve the Touch ID prompt, check the note name)."
+done
+until chezmoi execute-template '{{ (output "op" "read" "op://Private/dotfiles/notesPlain" | fromToml).email }}' >/dev/null 2>&1; do
+  wait_for_enter "The \"dotfiles\" note is not valid TOML or has no email (see docs/1password-note.md). Fix it,"
+done
+
+# ------------------------------------------------------------------ 4. Computer name
+default_name="marco-mbp14-$(date +%Y)"
+read -r -p "Computer name [$default_name]: " computer_name </dev/tty
+computer_name=${computer_name:-$default_name}
+if [[ "$(scutil --get ComputerName 2>/dev/null)" != "$computer_name" ]]; then
+  say "Setting the computer name (asks for your Mac password)"
+  sudo scutil --set ComputerName "$computer_name"
+  sudo scutil --set HostName "$computer_name"
+  sudo scutil --set LocalHostName "$computer_name"
+fi
+
+# ------------------------------------------------------------------ 5. Dotfiles, apps, runtimes, repos
+say "Applying the dotfiles (this installs every app: it takes a while)"
+chezmoi init --apply ciampo --promptString "Computer name=$computer_name"
+
+# ------------------------------------------------------------------ 6. GitHub CLI
+if ! gh auth status >/dev/null 2>&1; then
+  say "Signing in to the GitHub CLI"
+  gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key </dev/tty
+fi
+gh alias set co 'pr checkout' --clobber >/dev/null
+
+say "Done"
+cat <<'EOF'
+Next: the manual steps in docs/new-mac.md, section 4
+  https://github.com/ciampo/dotfiles/blob/main/docs/new-mac.md
+Open a new terminal window to load the new shell setup.
+EOF

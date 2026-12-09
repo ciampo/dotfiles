@@ -1,0 +1,36 @@
+{{- /*
+  Runs once at `chezmoi init`. Answers are cached in ~/.config/chezmoi/chezmoi.toml.
+  Private values come from one 1Password Secure Note, "dotfiles" (Private vault),
+  whose notes field holds TOML. See docs/1password-note.md.
+  Set DOTFILES_NO_1PASSWORD=1 to use placeholders (CI, or a Mac without 1Password).
+*/ -}}
+
+{{- $computerName := promptStringOnce . "computerName" "Computer name" (printf "marco-mbp14-%s" (now | date "2006")) -}}
+
+{{- $email := "you@example.com" -}}
+{{- $signingKey := "" -}}
+{{- $workGitConfig := "" -}}
+{{- $workSshConfig := "" -}}
+{{- $use1Password := and (lookPath "op") (not (env "DOTFILES_NO_1PASSWORD")) -}}
+{{- if $use1Password -}}
+{{-   $note := onepasswordRead "op://Private/dotfiles/notesPlain" | fromToml -}}
+{{-   $email = $note.email -}}
+{{-   $workGitConfig = $note.work_gitconfig | default "" -}}
+{{-   $workSshConfig = $note.work_sshconfig | default "" -}}
+{{-   $signingKey = onepasswordRead "op://Private/GitHub/public key" | trim -}}
+{{- end -}}
+
+[data]
+    computerName = {{ $computerName | quote }}
+    name = "Marco Ciampini"
+    email = {{ $email | quote }}
+    sshSigningKey = {{ $signingKey | quote }}
+    workGitConfig = {{ $workGitConfig | quote }}
+    workSshConfig = {{ $workSshConfig | quote }}
+
+[diff]
+    exclude = ["scripts"]
+
+[git]
+    autoCommit = false
+    autoPush = false

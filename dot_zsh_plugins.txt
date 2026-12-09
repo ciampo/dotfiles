@@ -1,0 +1,11 @@
+# Loaded by antidote from ~/.zshrc. Update all with `antidote update`.
+# oh-my-zsh git aliases (gco, gcb, gst, ...) without the oh-my-zsh framework.
+ohmyzsh/ohmyzsh path:lib/git.zsh
+ohmyzsh/ohmyzsh path:plugins/git
+# Offers to load a folder's .env file when you cd into it.
+ohmyzsh/ohmyzsh path:plugins/dotenv
+# Suggests the Homebrew package for an unknown command.
+ohmyzsh/ohmyzsh path:plugins/command-not-found
+zsh-users/zsh-autosuggestions
+# Must stay last.
+zsh-users/zsh-syntax-highlighting

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Runs again whenever the Brewfile changes.
+# Brewfile hash: {{ include "Brewfile" | sha256sum }}
+set -euo pipefail
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Apps installed by hand before the bootstrap: let Homebrew take them over
+# instead of failing on "an App already exists".
+adopt() {
+  local cask=$1 app=$2
+  if [[ -d "/Applications/$app" ]] && ! brew list --cask "$cask" >/dev/null 2>&1; then
+    echo "Adopting the existing $app into Homebrew"
+    brew install --cask --adopt "$cask"
+  fi
+}
+adopt 1password "1Password.app"
+adopt google-chrome "Google Chrome.app"
+adopt google-drive "Google Drive.app"
+
+brew bundle --file="{{ .chezmoi.sourceDir }}/Brewfile"

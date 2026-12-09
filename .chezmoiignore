@@ -1,0 +1,14 @@
+# Repo files that are not dotfiles.
+README.md
+LICENSE
+Brewfile
+bootstrap.sh
+docs
+docs/**
+
+# Never managed here, even by accident.
+.npmrc
+.yarnrc.yml
+.ssh/id_*
+.ssh/known_hosts
+.ssh/config.local

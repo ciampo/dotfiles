@@ -1,0 +1,55 @@
+# Interactive zsh. Managed by chezmoi: edit with `chezmoi edit ~/.zshrc`.
+
+# ---------------------------------------------------------------- History
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt extended_history hist_ignore_dups hist_ignore_space hist_verify share_history
+setopt auto_cd interactive_comments
+
+# ---------------------------------------------------------------- Completion
+fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" "$HOME/.docker/completions" $fpath)
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# ---------------------------------------------------------------- Plugins
+source "$HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh"
+antidote load "$HOME/.zsh_plugins.txt"
+
+# ---------------------------------------------------------------- Tools
+eval "$(mise activate zsh)"
+source <(fzf --zsh)
+eval "$(starship init zsh)"
+
+# ---------------------------------------------------------------- Environment
+export EDITOR='nano'
+# Browsers for tests are installed on demand (npx playwright install).
+export CHROMEDRIVER_SKIP_DOWNLOAD=true
+export PUPPETEER_SKIP_DOWNLOAD=true
+export PLAYWRIGHT_SKIP_DOWNLOAD=true
+
+# Large Node heap only inside Gutenberg checkouts (main clone and worktrees).
+_gutenberg_node_options() {
+  if [[ "$PWD" == */gutenberg* ]]; then
+    export NODE_OPTIONS=--max-old-space-size=24576
+  elif [[ "$NODE_OPTIONS" == --max-old-space-size=24576 ]]; then
+    unset NODE_OPTIONS
+  fi
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _gutenberg_node_options
+_gutenberg_node_options
+
+# ---------------------------------------------------------------- Aliases
+# Guard against permanent deletes: `trash` (built into macOS) moves files to the Trash.
+alias rm='echo "rm is disabled. Use: trash <file> (moves to the Trash). To really delete: \\rm <file>"; false'
+
+alias flushdns='~/Code/scripts/flush-dns-script.sh'
+
+alias git_clean_local_merged_branches="git branch -vv | grep ': gone]' | grep -v '\*' | awk '{ print \$1; }' | xargs -r git branch -D"
+
+# Gutenberg
+alias gut-restore='mkdir -p .vscode && cp ~/.config/gutenberg/vscode-settings.json .vscode/settings.json'
+alias nukenberg-light="npm run distclean && npm ci && gut-restore && npx playwright install"
+alias nukenberg="echo y | npm run wp-env destroy && echo y | docker system prune && npm run distclean && npm ci && gut-restore && npx playwright install && npm run build && npm run wp-env start"
