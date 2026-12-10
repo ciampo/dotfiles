@@ -28,9 +28,9 @@ curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh |
 | `dot_config/gutenberg/vscode-settings.json` | `~/.config/gutenberg/vscode-settings.json` | Copied into Gutenberg checkouts by `gut-restore`. |
 | `yt-dlp.conf` | `~/yt-dlp.conf` | Reads cookies from Chrome. |
 | `private_dot_codex/create_private_config.toml` | `~/.codex/config.toml` | Starter Codex settings and MCP servers. Written only if the file does not exist; Codex owns it afterwards. |
-| `Code/scripts/` | `~/Code/scripts/` | `flush-dns-script.sh` (alias `flushdns`), `focus-start-work.sh`, `focus-stop-work.sh` (Stream Deck buttons), `ai-config.sh` (moves AI memory and T3 Code settings through a private backup folder). |
+| `Code/scripts/` | `~/Code/scripts/` | `flush-dns-script.sh` (alias `flushdns`), `focus-start-work.sh`, `focus-stop-work.sh` (Stream Deck buttons), `migration-backup.sh` (moves AI memory, T3 Code and Stream Deck settings, local-only Git work and personal files through a private backup folder). |
 | `.chezmoiexternal.toml.tmpl` | `~/Library/Fonts/MesloLGS NF *.ttf` | Downloaded at apply time. |
-| `run_*` scripts | — | brew bundle, mise install, macOS settings, Dock, repo clones, AI instructions, Claude Code MCP servers. |
+| `run_*` scripts | — | brew bundle, mise install, macOS settings, Dock, repo clones, AI instructions, migration backup restore, Claude Code MCP servers. |
 | `bootstrap.sh` | — | The one command for a new Mac. |
 
 ## Everyday use

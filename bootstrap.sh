@@ -64,7 +64,14 @@ for key in ComputerName HostName LocalHostName; do
   fi
 done
 
-# ------------------------------------------------------------------ 5. Dotfiles, apps, runtimes, repos
+# ------------------------------------------------------------------ 5. Hosts file
+# wp-calypso docs/install.md. Docker Desktop adds its own entries later.
+if ! grep -q 'calypso\.localhost' /etc/hosts; then
+  say "Adding calypso.localhost to /etc/hosts (asks for your Mac password)"
+  printf '\n# wp-calypso docs/install.md\n127.0.0.1 calypso.localhost\n' | sudo tee -a /etc/hosts >/dev/null
+fi
+
+# ------------------------------------------------------------------ 6. Dotfiles, apps, runtimes, repos
 say "Applying the dotfiles (this installs every app: it takes a while)"
 chezmoi init --apply ciampo
 
@@ -75,7 +82,7 @@ git -C "$src" remote set-url --push origin git@github.com:ciampo/dotfiles.git
 git -C "$src" config user.email 1083581+ciampo@users.noreply.github.com
 git -C "$src" config core.hooksPath .githooks
 
-# ------------------------------------------------------------------ 6. GitHub CLI
+# ------------------------------------------------------------------ 7. GitHub CLI
 if ! gh auth status >/dev/null 2>&1; then
   say "Signing in to the GitHub CLI"
   gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key </dev/tty
