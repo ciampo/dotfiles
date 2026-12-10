@@ -157,8 +157,8 @@ Create the Secure Note `dotfiles` in the Private vault, as described in
 
 Do these close to the switch, so the copies are recent.
 
-1. **Raycast:** Settings → Advanced → **Export** (skip if cloud sync is on).
-   Save the file to your backup folder.
+1. **Raycast:** nothing to export. Cloud Sync (Settings → Cloud Sync) keeps the
+   settings in your Raycast account. Check that it is on and has synced recently.
 2. **Stream Deck:** export each profile to your backup folder, or copy the whole
    profiles folder (it keeps every profile and page in one step):
 
@@ -245,8 +245,8 @@ cmux, Audio Hijack, Loopback, Cap.
 
 - **VS Code:** Accounts menu → sign in to **Settings Sync** (GitHub). Settings and
   extensions come back from there; they are not in this repo.
-- **Raycast:** import the settings exported in section 2.7
-  (Settings → Advanced → Import), unless cloud sync is on.
+- **Raycast:** sign in to your Raycast account and turn on Cloud Sync. Settings,
+  extensions, snippets and quicklinks come back from there.
 - **Stream Deck:** import the profiles exported in section 2.7. If you copied the
   profiles folder instead: quit Stream Deck, copy `ProfilesV3` into
   `~/Library/Application Support/com.elgato.StreamDeck/`, open Stream Deck, and
@@ -329,7 +329,7 @@ Chrome's `--host-resolver-rules` over editing `/etc/hosts` (see the internal doc
      (`git log --branches --not --remotes --oneline`), stashes (`git stash list`),
      and uncommitted or untracked files (`git status` in each worktree;
      `git worktree list` shows them). Push, or save a `git bundle`.
-   - The section 2.7 exports and AI backup are recent.
+   - The section 2.7 Stream Deck and AI backups are recent.
 3. VS Code: run **Settings Sync: Sync Now**.
 4. Deactivate licences that count devices; deauthorize Apple Music/TV.
 5. Revoke old credentials, after the new Mac works:
