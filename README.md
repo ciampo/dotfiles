@@ -22,7 +22,8 @@ curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh |
 | `dot_zshrc`, `dot_zprofile`, `dot_zsh_plugins.txt` | `~/.zshrc`, `~/.zprofile`, `~/.zsh_plugins.txt` | zsh with antidote (oh-my-zsh git, dotenv and command-not-found plugins, autosuggestions, syntax highlighting), starship, fzf, mise. |
 | `dot_gitconfig.tmpl` | `~/.gitconfig` | Commit signing with the 1Password SSH key; email and work settings from the 1Password note. |
 | `private_dot_ssh/` | `~/.ssh/config`, `~/.ssh/known_hosts_github` | GitHub via the 1Password agent, ML-KEM hybrid key exchange, pinned RSA host key. Machine-specific entries go in `~/.ssh/config.local`. |
-| `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Node LTS, Python, pnpm, Yarn; reads `.nvmrc` and `.python-version`. |
+| `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Node LTS, Python, pnpm, Yarn; reads `.nvmrc` and `.python-version`, not `package.json` `devEngines`. |
+| `dot_config/husky/init.sh`, `dot_huskyrc` | `~/.config/husky/init.sh`, `~/.huskyrc` | Git hook PATH for GUI Git apps (Tower, Sublime Merge): adds Homebrew and mise's shims, so hooks use the repo's Node version. Husky 9 reads `init.sh`; Husky 4–8 (Gutenberg, Calypso, WooPayments) read only `~/.huskyrc`, a one-line loader for `init.sh`. Husky 9 repos print a deprecation warning while `~/.huskyrc` exists; it is harmless. |
 | `dot_config/starship.toml` | `~/.config/starship.toml` | Prompt, plain-text symbols. |
 | `dot_config/zed/settings.json` | `~/.config/zed/settings.json` | Zed. |
 | `dot_config/gutenberg/vscode-settings.json` | `~/.config/gutenberg/vscode-settings.json` | Copied into Gutenberg checkouts by `gut-restore`. |

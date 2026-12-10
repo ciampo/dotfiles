@@ -260,7 +260,8 @@ It does, in order:
    Adds `127.0.0.1 calypso.localhost` to `/etc/hosts` (wp-calypso
    `docs/install.md`).
 6. Runs `chezmoi init --apply ciampo`:
-   - writes the dotfiles (zsh, Git, SSH, mise, starship, Zed, yt-dlp);
+   - writes the dotfiles (zsh, Git, SSH, mise, starship, Zed, yt-dlp, and the
+     Husky files that let Git hooks find Node when Tower or Sublime Merge commits);
    - `brew bundle`: every core app, CLI tool, font and App Store app
      (some installers ask for your Mac password);
    - `mise install`: Node LTS, Python, pnpm, Yarn;

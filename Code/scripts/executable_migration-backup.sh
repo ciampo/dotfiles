@@ -22,7 +22,10 @@ set -euo pipefail
   echo "Usage: $(basename "$0") backup|restore <folder>" >&2
   exit 2
 }
-action=$1 dir=${2%/}
+action=$1 dir=$2
+[[ $action == backup ]] && mkdir -p -- "$dir"
+# Git runs inside each repo, so the folder path must be absolute.
+dir=$(cd -- "$dir" && pwd) || { echo "No such folder: $2" >&2; exit 2; }
 
 sd="$HOME/Library/Application Support/com.elgato.StreamDeck"
 t3="$HOME/.t3/userdata"

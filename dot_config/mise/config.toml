@@ -9,3 +9,6 @@ yarn = "1"
 [settings]
 # Read .nvmrc / .python-version files, like nvm and pyenv did.
 idiomatic_version_file_enable_tools = ["node", "python"]
+# Without this, package.json devEngines wins over .nvmrc (Gutenberg's
+# ">=24.18.0" picked the newest Node instead of its .nvmrc version).
+idiomatic_version_file_disable_files = ["node:package.json"]

@@ -1,0 +1,5 @@
+# Husky 4 to 8 (Gutenberg, Calypso, WooPayments) read only this file before
+# Git hooks. Husky 9 reads ~/.config/husky/init.sh and prints a deprecation
+# warning while this file exists. Keep the setup in init.sh only.
+i="${XDG_CONFIG_HOME:-$HOME/.config}/husky/init.sh"
+if [ -f "$i" ]; then . "$i"; fi
