@@ -27,9 +27,10 @@ curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh |
 | `dot_config/zed/settings.json` | `~/.config/zed/settings.json` | Zed. |
 | `dot_config/gutenberg/vscode-settings.json` | `~/.config/gutenberg/vscode-settings.json` | Copied into Gutenberg checkouts by `gut-restore`. |
 | `yt-dlp.conf` | `~/yt-dlp.conf` | Reads cookies from Chrome. |
-| `Code/scripts/` | `~/Code/scripts/` | `flush-dns-script.sh` (alias `flushdns`), `focus-start-work.sh`, `focus-stop-work.sh` (Stream Deck buttons). |
+| `private_dot_codex/create_private_config.toml` | `~/.codex/config.toml` | Starter Codex settings and MCP servers. Written only if the file does not exist; Codex owns it afterwards. |
+| `Code/scripts/` | `~/Code/scripts/` | `flush-dns-script.sh` (alias `flushdns`), `focus-start-work.sh`, `focus-stop-work.sh` (Stream Deck buttons), `ai-config.sh` (moves AI memory and T3 Code settings through a private backup folder). |
 | `.chezmoiexternal.toml.tmpl` | `~/Library/Fonts/MesloLGS NF *.ttf` | Downloaded at apply time. |
-| `run_*` scripts | — | brew bundle, mise install, macOS settings, Dock, repo clones, AI instructions. |
+| `run_*` scripts | — | brew bundle, mise install, macOS settings, Dock, repo clones, AI instructions, Claude Code MCP servers. |
 | `bootstrap.sh` | — | The one command for a new Mac. |
 
 ## Everyday use
@@ -52,9 +53,9 @@ or install it once with `brew install --cask <name>`.
 
 - Templates read private values from 1Password at `chezmoi init`; nothing secret is committed.
 - `.chezmoiignore` lists files that must never be managed (`~/.npmrc`, SSH keys).
-- A gitleaks pre-commit hook. Enable it once per clone:
+- A gitleaks pre-commit hook. The bootstrap enables it; for another clone:
   `git -C "$(chezmoi source-path)" config core.hooksPath .githooks`
 - GitHub secret scanning with push protection is on for this repo.
 
 Without 1Password (CI, a test machine): `DOTFILES_NO_1PASSWORD=1 chezmoi init`
-uses placeholders.
+uses placeholders. Without that variable, a missing 1Password CLI stops `chezmoi init`.

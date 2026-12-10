@@ -2,8 +2,6 @@
 # On-demand apps are commented out: uncomment a line and run `chezmoi apply`,
 # or install once with `brew install --cask <name>` / `mas install <id>`.
 
-tap "steipete/tap"
-
 # ---------------------------------------------------------------- CLI tools
 brew "antidote"        # zsh plugin manager (see ~/.zsh_plugins.txt)
 brew "chezmoi"
@@ -43,7 +41,7 @@ cask "claude"
 cask "claude-code"
 cask "cmux"
 cask "codex"
-cask "steipete/tap/codexbar"
+cask "codexbar"
 cask "crossover"
 cask "discord"
 cask "docker-desktop"
@@ -52,7 +50,7 @@ cask "figma"
 cask "firefox"
 cask "google-chrome"
 cask "google-drive"
-cask "linear-linear"
+cask "linear"
 cask "logi-options+"
 cask "obsidian"
 cask "protonvpn"

@@ -1,0 +1,48 @@
+# Starter Codex settings. chezmoi writes this file only when it does not exist;
+# after that Codex owns it (it adds project trust, plugins and app state here).
+# The ChatGPT app adds its own entries (node_repl, computer use) on first launch.
+
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+personality = "pragmatic"
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+web_search = "indexed"
+
+[features]
+memories = true
+
+[memories]
+generate_memories = true
+use_memories = true
+
+[mcp_servers.mdn]
+url = "https://mcp.mdn.mozilla.net/"
+
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+
+[mcp_servers.wordpress-design-system]
+command = "npx"
+args = ["-y", "--ignore-scripts", "--min-release-age=2", "@wordpress/design-system-mcp@latest"]
+
+[mcp_servers.chrome-devtools]
+command = "npx"
+args = ["chrome-devtools-mcp@latest"]
+
+[desktop]
+conversationDetailMode = "STEPS_PROSE"
+show-context-window-usage = true
+enabled-reasoning-efforts = ["low", "medium", "high", "xhigh"]
+composerEnterBehavior = "enter"
+followUpQueueMode = "queue"
+preventSleepWhileRunning = true
+open-link-in-target-preference = "external-browser"
+browser-show-full-url = true
+code-review-github-link-target = "github"
+git-pull-request-merge-method = "squash"
+git-pr-instructions = "Respect the repo's PR template. Keep it as short and simple as possible, good for humans to read. Extra info go in detail tags"
+worktree-keep-count = 30
+
+[desktop.open-in-target-preferences]
+global = "zed"

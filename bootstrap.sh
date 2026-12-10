@@ -49,7 +49,7 @@ wait_for_enter "When all of this is done,"
 until op read "op://Private/dotfiles/notesPlain" >/dev/null 2>&1; do
   wait_for_enter "The 1Password CLI cannot read the \"dotfiles\" note yet (approve the Touch ID prompt, check the note name)."
 done
-until chezmoi execute-template '{{ (output "op" "read" "op://Private/dotfiles/notesPlain" | fromToml).email }}' >/dev/null 2>&1; do
+until chezmoi execute-template '{{ if not (get (output "op" "read" "op://Private/dotfiles/notesPlain" | fromToml) "email") }}{{ fail "no email" }}{{ end }}' >/dev/null 2>&1; do
   wait_for_enter "The \"dotfiles\" note is not valid TOML or has no email (see docs/1password-note.md). Fix it,"
 done
 
@@ -57,16 +57,23 @@ done
 default_name="marco-mbp14-$(date +%Y)"
 read -r -p "Computer name [$default_name]: " computer_name </dev/tty
 computer_name=${computer_name:-$default_name}
-if [[ "$(scutil --get ComputerName 2>/dev/null)" != "$computer_name" ]]; then
-  say "Setting the computer name (asks for your Mac password)"
-  sudo scutil --set ComputerName "$computer_name"
-  sudo scutil --set HostName "$computer_name"
-  sudo scutil --set LocalHostName "$computer_name"
-fi
+for key in ComputerName HostName LocalHostName; do
+  if [[ "$(scutil --get "$key" 2>/dev/null)" != "$computer_name" ]]; then
+    say "Setting $key to $computer_name (asks for your Mac password)"
+    sudo scutil --set "$key" "$computer_name"
+  fi
+done
 
 # ------------------------------------------------------------------ 5. Dotfiles, apps, runtimes, repos
 say "Applying the dotfiles (this installs every app: it takes a while)"
-chezmoi init --apply ciampo --promptString "Computer name=$computer_name"
+chezmoi init --apply ciampo
+
+# The dotfiles clone: pull over HTTPS (no prompt), push over SSH (1Password),
+# commit as the GitHub noreply address, and scan commits with gitleaks.
+src="$(chezmoi source-path)"
+git -C "$src" remote set-url --push origin git@github.com:ciampo/dotfiles.git
+git -C "$src" config user.email 1083581+ciampo@users.noreply.github.com
+git -C "$src" config core.hooksPath .githooks
 
 # ------------------------------------------------------------------ 6. GitHub CLI
 if ! gh auth status >/dev/null 2>&1; then

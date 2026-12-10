@@ -79,9 +79,11 @@ The private key is created in 1Password and never exists as a file.
 1. In 1Password: **+ New Item → SSH Key → Add Private Key → Generate a New Key**.
 2. Key type: **RSA**, size **4096**.
    Why RSA and not Ed25519: in December 2026 OpenAI and Anthropic disclosed
-   unnamed weaknesses in widely used cryptography, reportedly in elliptic curves.
-   RSA 4096 is a hedge until GitHub and 1Password support a hybrid post-quantum
-   key type (for example `ssh-mldsa44-ed25519`, OpenSSH 10.6+). Then replace the key.
+   weaknesses in widely used cryptography without naming the affected algorithms;
+   reports point at elliptic curves. Nothing published says RSA is safer, so RSA
+   4096 is a hedge, not a proven fix. Replace the key when GitHub and 1Password
+   support a hybrid post-quantum key type (for example `ssh-mldsa44-ed25519`,
+   OpenSSH 10.6+).
 3. Title: `GitHub`. Vault: **Private**. Save.
 4. If the item shows **Configure Commit Signing**, skip it: the dotfiles write
    the Git signing configuration.
@@ -119,10 +121,13 @@ The private key is created in 1Password and never exists as a file.
    "Hi ciampo! You've successfully authenticated…".
    The bootstrap later manages the same two files.
 
-   What these settings do: the key exchange is the hybrid post-quantum
-   `mlkem768x25519-sha256`, GitHub proves its identity with its RSA host key, and
-   your key is RSA. No elliptic curve is relied on. The settings fail closed: if
-   GitHub stops offering one of them, SSH errors instead of downgrading.
+   What these settings do:
+   - Key exchange (encrypts the session): `mlkem768x25519-sha256`, a hybrid of
+     post-quantum ML-KEM and X25519. It stays secure while either part holds.
+   - Authentication (proves who is who): GitHub's RSA host key and your RSA key.
+     No elliptic-curve signature is used.
+   - The settings fail closed: if GitHub stops offering one of them, SSH errors
+     instead of downgrading.
 
 ### 2.4 The 1Password "dotfiles" note
 
@@ -134,7 +139,8 @@ Create the Secure Note `dotfiles` in the Private vault, as described in
 - **Google Drive:** install from <https://www.google.com/drive/download/> and sign
   in, so the migration backup folder is available. The bootstrap adopts it.
 - **Work proxy / access app:** manual download, following the work setup process.
-  Device registration can take a while, so start early.
+  Device registration can take a while, so start early. It also writes the
+  package-registry config (`~/.npmrc`); this repo never manages that file.
 - **Chrome:** only if you need it before the bootstrap. The bootstrap adopts it.
 
 ### 2.6 Do not do by hand
@@ -146,6 +152,24 @@ Create the Secure Note `dotfiles` in the Private vault, as described in
   the optional SSH step above). chezmoi manages them and would ask to overwrite.
 - Do not activate licences that count devices (Ableton, Affinity, CrossOver,
   Adobe, Rogue Amoeba, Tower) until you deactivate them on the old Mac.
+
+### 2.7 On the old Mac
+
+Do these close to the switch, so the copies are recent.
+
+1. **Raycast:** Settings → Advanced → **Export** (skip if cloud sync is on).
+   Save the file to your backup folder.
+2. **Stream Deck:** export each profile to your backup folder.
+3. **AI memory and T3 Code settings:** quit Claude Code, Codex, ChatGPT and T3 Code,
+   then run (from this repo's clone):
+
+   ```sh
+   bash ~/.local/share/chezmoi/Code/scripts/executable_ai-config.sh backup "<backup folder>/ai-config"
+   ```
+
+   It copies Claude Code memory, Codex memories and T3 Code settings, then scans
+   the copy with gitleaks. T3 keybinding entries (`"key": "mod+…"`) are false
+   positives. Sign-ins, chat history and per-project trust are not copied.
 
 ---
 
@@ -175,8 +199,12 @@ It does, in order:
    - Dock apps;
    - clones `~/Code/a8c/gutenberg`, `~/Code/a8c/wordpress-develop` (partial
      clones) and `~/Code/ai-instructions` (Touch ID per clone);
-   - installs the AI agent instructions (Claude, Codex, Antigravity).
-7. Signs in to the GitHub CLI (`gh auth login`, in the browser).
+   - installs the AI agent instructions (Claude, Codex, Antigravity);
+   - writes a starter `~/.codex/config.toml` (model, MCP servers, app settings)
+     if none exists, and adds Claude Code's MCP servers.
+7. Sets up the dotfiles clone: push over SSH, commits as the GitHub noreply
+   address, gitleaks pre-commit hook.
+8. Signs in to the GitHub CLI (`gh auth login`, in the browser).
 
 It is safe to run again if something fails halfway.
 
@@ -197,7 +225,7 @@ Open a new terminal window first.
   casks are disabled). Download the v2 installers from your Affinity account,
   install them, and sign in to activate the licence. Keep a copy of the installers
   in Google Drive in case the downloads disappear.
-- **CLIs:** `claude`, `codex`, Docker (`docker login` if needed),
+- **CLIs:** Docker (`docker login` if needed),
   and on-demand tools when you install them (`gcloud auth login`, `ngrok`).
 
 ### 4.2 Privacy permissions
@@ -211,9 +239,9 @@ cmux, Audio Hijack, Loopback, Cap.
 
 - **VS Code:** Accounts menu → sign in to **Settings Sync** (GitHub). Settings and
   extensions come back from there; they are not in this repo.
-- **Raycast:** import the settings exported from the old Mac
+- **Raycast:** import the settings exported in section 2.7
   (Settings → Advanced → Import), unless cloud sync is on.
-- **Stream Deck:** import the exported profiles. The "Start work" / "Stop work"
+- **Stream Deck:** import the profiles exported in section 2.7. The "Start work" / "Stop work"
   buttons run `~/Code/scripts/focus-start-work.sh` and `focus-stop-work.sh`, which
   this repo installs at the same paths. They run the Shortcuts "Start work" and
   "Stop work": check they synced (Shortcuts app; iCloud sync on in its settings).
@@ -227,7 +255,23 @@ cmux, Audio Hijack, Loopback, Cap.
 - **IRC (on demand):** install Halloy (`brew install --cask halloy`). Keep the
   nickname password in 1Password.
 
-### 4.4 Fonts
+### 4.4 AI tools
+
+1. Before you open Codex, ChatGPT or T3 Code for real work, restore the backup
+   from section 2.7 (quit those apps and Claude Code first):
+
+   ```sh
+   ~/Code/scripts/ai-config.sh restore "<backup folder>/ai-config"
+   ```
+
+2. Sign in: `claude`, `codex`, the ChatGPT and Claude apps, T3 Code.
+3. Work-only plugins and MCP servers: install them following the work docs. They
+   are not in this public repo.
+4. Codex asks again to trust each project the first time you open it.
+5. Check: `claude mcp list` shows `wordpress-design-system`; in Codex, `/mcp`
+   lists the servers from `~/.codex/config.toml`.
+
+### 4.5 Fonts
 
 The Brewfile installs Atkinson Hyperlegible Next and Mono and Google Sans Code;
 chezmoi downloads MesloLGS NF (Zed's terminal font). Zed's editor font is
@@ -235,7 +279,7 @@ Operator Mono, a commercial font that is not installed by this repo: if you have
 the font files, install them by hand (double-click). Until then Zed uses its
 fallback fonts.
 
-### 4.5 Hosts file
+### 4.6 Hosts file
 
 Only one entry is needed (wp-calypso `docs/install.md`). Docker Desktop adds its
 own line. Run:
@@ -247,7 +291,7 @@ printf '\n# wp-calypso docs/install.md\n127.0.0.1 calypso.localhost\n' | sudo te
 For work sandboxes, prefer a separate browser profile that maps hosts with
 Chrome's `--host-resolver-rules` over editing `/etc/hosts` (see the internal docs).
 
-### 4.6 Last checks
+### 4.7 Last checks
 
 - Log out and back in once: trackpad settings need it.
 - `ssh -T git@github.com` greets you; `git commit` in a repo asks for Touch ID
@@ -271,11 +315,18 @@ Chrome's `--host-resolver-rules` over editing `/etc/hosts` (see the internal doc
      1Password.
    - iCloud Photos and Messages in iCloud are on, or their data is exported.
    - Personal files are in iCloud or Google Drive.
+   - Git work that exists only locally, in every repo and worktree under `~/Code`
+     (and agent worktrees, for example under `~/.t3/worktrees`): unpushed branches
+     (`git log --branches --not --remotes --oneline`), stashes (`git stash list`),
+     and uncommitted or untracked files (`git status` in each worktree;
+     `git worktree list` shows them). Push, or save a `git bundle`.
+   - The section 2.7 exports and AI backup are recent.
 3. VS Code: run **Settings Sync: Sync Now**.
-4. Export settings that do not sync: Raycast (Settings → Advanced → Export),
-   Stream Deck profiles.
-5. Deactivate licences that count devices; deauthorize Apple Music/TV.
-6. Revoke old credentials: the old GitHub SSH key (github.com/settings/keys),
-   old package-registry tokens.
-7. Sign out of iCloud, then System Settings → General → Transfer or Reset →
+4. Deactivate licences that count devices; deauthorize Apple Music/TV.
+5. Revoke old credentials, after the new Mac works:
+   - the old GitHub SSH key (github.com/settings/keys);
+   - package-registry tokens: the work proxy app on the new Mac writes a new
+     `~/.npmrc`; then revoke the old Mac's token following the work docs;
+   - other tokens created on the old Mac (`gh auth status`, cloud CLIs).
+6. Sign out of iCloud, then System Settings → General → Transfer or Reset →
    **Erase All Content and Settings**.

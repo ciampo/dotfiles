@@ -3,25 +3,29 @@
   Private values come from one 1Password Secure Note, "dotfiles" (Private vault),
   whose notes field holds TOML. See docs/1password-note.md.
   Set DOTFILES_NO_1PASSWORD=1 to use placeholders (CI, or a Mac without 1Password).
+  Without that variable, a missing 1Password CLI is an error: silent placeholders
+  would remove commit signing and the work settings on the next apply.
 */ -}}
-
-{{- $computerName := promptStringOnce . "computerName" "Computer name" (printf "marco-mbp14-%s" (now | date "2006")) -}}
 
 {{- $email := "you@example.com" -}}
 {{- $signingKey := "" -}}
 {{- $workGitConfig := "" -}}
 {{- $workSshConfig := "" -}}
-{{- $use1Password := and (lookPath "op") (not (env "DOTFILES_NO_1PASSWORD")) -}}
-{{- if $use1Password -}}
+{{- if not (env "DOTFILES_NO_1PASSWORD") -}}
+{{-   if not (lookPath "op") -}}
+{{-     fail "The 1Password CLI (op) is not installed. Install it (brew install --cask 1password-cli), or set DOTFILES_NO_1PASSWORD=1 for placeholders." -}}
+{{-   end -}}
 {{-   $note := onepasswordRead "op://Private/dotfiles/notesPlain" | fromToml -}}
-{{-   $email = $note.email -}}
-{{-   $workGitConfig = $note.work_gitconfig | default "" -}}
-{{-   $workSshConfig = $note.work_sshconfig | default "" -}}
+{{-   $email = get $note "email" -}}
+{{-   if not $email -}}
+{{-     fail "The 1Password note \"dotfiles\" has no email (see docs/1password-note.md)." -}}
+{{-   end -}}
+{{-   $workGitConfig = get $note "work_gitconfig" -}}
+{{-   $workSshConfig = get $note "work_sshconfig" -}}
 {{-   $signingKey = onepasswordRead "op://Private/GitHub/public key" | trim -}}
 {{- end -}}
 
 [data]
-    computerName = {{ $computerName | quote }}
     name = "Marco Ciampini"
     email = {{ $email | quote }}
     sshSigningKey = {{ $signingKey | quote }}

@@ -1,7 +1,8 @@
 # MesloLGS NF (Apache-2.0, from the powerlevel10k project): terminal font used by Zed.
 # Downloaded at apply time; no font files are stored in this repo.
+# Pinned to one commit so the files cannot change under the same URL.
 {{- range list "Regular" "Bold" "Italic" "Bold Italic" }}
 ["Library/Fonts/MesloLGS NF {{ . }}.ttf"]
     type = "file"
-    url = "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20{{ . | replace " " "%20" }}.ttf"
+    url = "https://github.com/romkatv/powerlevel10k-media/raw/145eb9fbc2f42ee408dacd9b22d8e6e0e553f83d/MesloLGS%20NF%20{{ . | replace " " "%20" }}.ttf"
 {{- end }}
