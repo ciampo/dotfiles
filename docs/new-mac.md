@@ -159,7 +159,13 @@ Do these close to the switch, so the copies are recent.
 
 1. **Raycast:** Settings → Advanced → **Export** (skip if cloud sync is on).
    Save the file to your backup folder.
-2. **Stream Deck:** export each profile to your backup folder.
+2. **Stream Deck:** export each profile to your backup folder, or copy the whole
+   profiles folder (it keeps every profile and page in one step):
+
+   ```sh
+   rsync -a ~/Library/Application\ Support/com.elgato.StreamDeck/ProfilesV3 "<backup folder>/stream-deck/"
+   ls ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins > "<backup folder>/stream-deck/plugins.txt"
+   ```
 3. **AI memory and T3 Code settings:** quit Claude Code, Codex, ChatGPT and T3 Code,
    then run (from this repo's clone):
 
@@ -241,7 +247,10 @@ cmux, Audio Hijack, Loopback, Cap.
   extensions come back from there; they are not in this repo.
 - **Raycast:** import the settings exported in section 2.7
   (Settings → Advanced → Import), unless cloud sync is on.
-- **Stream Deck:** import the profiles exported in section 2.7. The "Start work" / "Stop work"
+- **Stream Deck:** import the profiles exported in section 2.7. If you copied the
+  profiles folder instead: quit Stream Deck, copy `ProfilesV3` into
+  `~/Library/Application Support/com.elgato.StreamDeck/`, open Stream Deck, and
+  install the plugins listed in `plugins.txt` from the Stream Deck store. The "Start work" / "Stop work"
   buttons run `~/Code/scripts/focus-start-work.sh` and `focus-stop-work.sh`, which
   this repo installs at the same paths. They run the Shortcuts "Start work" and
   "Stop work": check they synced (Shortcuts app; iCloud sync on in its settings).
