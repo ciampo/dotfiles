@@ -69,7 +69,10 @@ cask "zed"
 cask "zen"
 cask "zoom"
 
+mas "1Password for Safari", id: 1569813296
 mas "Amphetamine", id: 937984704
+mas "GarageBand", id: 682658836
+mas "iMovie", id: 408981434
 mas "Keynote", id: 361285480
 mas "Numbers", id: 361304891
 mas "Pages", id: 361309726
@@ -95,8 +98,6 @@ mas "Xcode", id: 497799835
 # cask "spatial"
 # cask "telegram"
 # cask "transmission"
-# mas "GarageBand", id: 682658836
-# mas "iMovie", id: 408981434
 # mas "TestFlight", id: 899247664
 #
 # No cask (manual download):

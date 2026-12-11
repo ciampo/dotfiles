@@ -282,8 +282,9 @@ On the new Mac:
 
 1. Run the bootstrap (section 3). If it already ran before this backup, run the
    restore by hand instead (section 4.5).
-2. Open T3 Code. Your threads are there. Worktree threads show their history;
-   to continue that work, start a new thread on the pushed branch.
+2. Open T3 Code. Your threads are there (if each shows twice, see section 4.4).
+   Worktree threads show their history; to continue that work, start a new
+   thread on the pushed branch.
 3. T3 Code setup (section 4.4).
 
 ---
@@ -389,6 +390,10 @@ cmux, Audio Hijack, Loopback, Cap.
      were on (also in `history/t3/scheduled-tasks-to-turn-on.txt` in the backup).
      They come back switched off, so they cannot run before the repos and
      sign-ins are ready.
+   - if each thread shows twice, the old Mac is still a saved environment in
+     T3 Code. The app shows its cached copy of every thread next to the
+     restored one. Disconnecting the old Mac is not enough: remove its
+     environment. The duplicates go; the threads on this Mac stay.
 3. Work-only plugins and MCP servers: install them following the work docs. They
    are not in this public repo.
 4. Codex asks again to trust each project the first time you open it.
