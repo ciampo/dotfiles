@@ -17,8 +17,9 @@ Everything else is automatic. Details are in the linked sections.
 
 **Old Mac, close to the switch**
 
-- [ ] Run the migration backup and fix what it reports as not backed up (2.7).
 - [ ] Check Raycast Cloud Sync is on (2.7).
+- [ ] Switch day: settle every T3 Code thread, quit the AI apps, run the
+      migration backup, and fix what it reports (2.8).
 
 **New Mac, before the bootstrap**
 
@@ -30,6 +31,7 @@ Everything else is automatic. Details are in the linked sections.
 - [ ] The 1Password `dotfiles` note (2.4).
 - [ ] Google Drive signed in, so the bootstrap finds the backup (2.5).
 - [ ] Work proxy app (2.5).
+- [ ] Do not open T3 Code until the restore has run (2.6).
 
 **New Mac, during the bootstrap**
 
@@ -46,6 +48,8 @@ Everything else is automatic. Details are in the linked sections.
 - [ ] VS Code Settings Sync, Raycast Cloud Sync, Chrome profiles (4.3).
 - [ ] Stream Deck: sign in to plugins that need an account (4.3).
 - [ ] AI tools: sign in; install work-only plugins from the work docs (4.4).
+- [ ] T3 Code: sign in, link this Mac in T3 Connect, turn the scheduled tasks
+      back on (4.4).
 - [ ] Check the restore output; run it by hand if it was skipped (4.5).
 - [ ] Optional: copy what you need from the backup's `reference/` folder (4.5).
 - [ ] Optional: Operator Mono font files, if you have them (4.6).
@@ -205,6 +209,9 @@ Create the Secure Note `dotfiles` in the Private vault, as described in
   the optional SSH step above). chezmoi manages them and would ask to overwrite.
 - Do not activate licences that count devices (Ableton, Affinity, CrossOver,
   Adobe, Rogue Amoeba, Tower) until you deactivate them on the old Mac.
+- Do not open T3 Code until the restore has run (section 4.5), from the
+  switch-day backup (section 2.8). The restore adds your threads only while
+  T3 Code has not been used on this Mac.
 
 ### 2.7 On the old Mac
 
@@ -219,17 +226,25 @@ Do this close to the switch, so the copies are recent.
 
    It copies:
    - Claude Code memory, Codex memories, T3 Code settings (`ai-config/`);
+   - T3 Code threads and what they need to continue (`history/`, about 3.5 GB):
+     a copy of the T3 Code database without sign-ins, pairing codes or linked
+     machines, and with scheduled tasks switched off; attachments; T3 scratch
+     folders; Claude Code sessions (`~/.claude/projects`); Codex sessions, plus
+     the archived Codex sessions that T3 threads use;
    - Stream Deck profiles and plugins (`stream-deck/`);
    - unpushed branches and stashes of the repos under `~/Code`, including their
      worktrees, as Git bundles (`git/`);
    - a marker file, `dotfiles-restore.txt`, that the bootstrap looks for.
 
-   It also lists uncommitted changes it cannot back up. Commit or stash them (or
-   copy the files into `home/`, below) and run it again. It ends with a gitleaks
-   scan; T3 keybinding entries (`"key": "mod+…"`) are false positives. Sign-ins,
-   chat history and per-project trust are not copied.
+   It stops without copying anything while T3 Code runs or a T3 thread is not
+   settled, and lists the threads. It also lists uncommitted changes it cannot
+   back up. Commit or stash them (or copy the files into `home/`, below) and run
+   it again. It ends with a gitleaks scan of `ai-config/` and `stream-deck/`;
+   T3 keybinding entries (`"key": "mod+…"`) are false positives. `history/` is
+   not scanned: it holds full conversation text, so keep the backup folder
+   private. Sign-ins and per-project trust are not copied.
 
-   Run it with the AI apps closed for a clean copy. It is safe to run again.
+   It is safe to run again. Run it for real on switch day (section 2.8).
 2. **Personal files:** put anything else you want back on the new Mac into the
    backup folder's `home/` subfolder, at its path relative to your home folder.
    For example `home/Downloads/…`, or untracked files of a repo at
@@ -237,6 +252,29 @@ Do this close to the switch, so the copies are recent.
    replaces an existing file.
 3. **Raycast:** nothing to export. Cloud Sync (Settings → Cloud Sync) keeps the
    settings in your Raycast account. Check that it is on and has synced recently.
+
+### 2.8 Switch day
+
+After this, the new Mac is the daily driver and the old Mac stays as a backup.
+
+On the old Mac:
+
+1. Finish each T3 Code thread: push its branch or discard the work.
+2. Settle every thread. Wait until no run is still in progress.
+3. Quit T3 Code, Claude Code and Codex.
+4. Run the migration backup (section 2.7) to the same Google Drive folder. If it
+   lists threads that are not settled, open T3 Code, settle them, quit, and run
+   it again. Wait until Google Drive has uploaded the folder.
+5. Do not open T3 Code on the old Mac again. If you must, do not start runs:
+   anything done there does not reach the new Mac.
+
+On the new Mac:
+
+1. Run the bootstrap (section 3). If it already ran before this backup, run the
+   restore by hand instead (section 4.5).
+2. Open T3 Code. Your threads are there. Worktree threads show their history;
+   to continue that work, start a new thread on the pushed branch.
+3. T3 Code setup (section 4.4).
 
 ---
 
@@ -332,8 +370,15 @@ cmux, Audio Hijack, Loopback, Cap.
 
 ### 4.4 AI tools
 
-1. Memory and T3 Code settings come back with the restore (section 4.5).
+1. Memory, T3 Code settings and T3 Code threads come back with the restore
+   (section 4.5).
 2. Sign in: `claude`, `codex`, the ChatGPT and Claude apps, T3 Code.
+   T3 Code then:
+   - sign in to T3 Connect and link this Mac, if you use remote access;
+   - turn the scheduled tasks back on. The restore output lists the ones that
+     were on (also in `history/t3/scheduled-tasks-to-turn-on.txt` in the backup).
+     They come back switched off, so they cannot run before the repos and
+     sign-ins are ready.
 3. Work-only plugins and MCP servers: install them following the work docs. They
    are not in this public repo.
 4. Codex asks again to trust each project the first time you open it.
@@ -348,6 +393,7 @@ The bootstrap looks in `~/Library/CloudStorage` for the folder with
 | Backup | Restored to | Notes |
 | --- | --- | --- |
 | `ai-config/` | `~/.claude/projects/*/memory`, `~/.codex/memories*`, `~/.t3/userdata` | Skipped if an AI app is running. |
+| `history/` | `~/.t3/userdata` (database, attachments), `~/.t3/scratch`, `~/.claude/projects`, `~/.codex/sessions`, `~/.codex/archived_sessions` | Skipped while T3 Code runs. The database is restored only if T3 Code has not been used on this Mac; otherwise the output says how to replace it. Other files: existing files are kept. |
 | `stream-deck/` | `~/Library/Application Support/com.elgato.StreamDeck` | Existing folders are kept as `*.before-restore-<date>`. |
 | `git/<repo>.bundle` | the repo with that name under `~/Code` | Adds missing branches and stashes; existing branches are kept. Repos that are not cloned are skipped. |
 | `home/` | `~` | Never replaces an existing file. |
@@ -411,6 +457,7 @@ Chrome's `--host-resolver-rules` over editing `/etc/hosts` (see the internal doc
 3. VS Code: run **Settings Sync: Sync Now**.
 4. Deactivate licences that count devices; deauthorize Apple Music/TV.
 5. Revoke old credentials, after the new Mac works:
+   - T3 Connect: remove the old Mac from your linked machines;
    - the old GitHub SSH key (github.com/settings/keys);
    - package-registry tokens: the work proxy app on the new Mac writes a new
      `~/.npmrc`; then revoke the old Mac's token following the work docs;

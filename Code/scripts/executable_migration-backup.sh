@@ -10,12 +10,20 @@
 #   dotfiles-restore.txt  marker: the bootstrap restores the folder that has it
 #   ai-config/            Claude Code memory, Codex memories, T3 Code settings
 #   stream-deck/          Stream Deck profiles and plugins
+#   history/              T3 Code threads (a database copy without sign-ins,
+#                         scheduled tasks switched off), attachments, scratch
+#                         folders, and the Claude Code and Codex sessions that
+#                         the threads continue. Full conversation text: keep
+#                         the backup folder private.
 #   git/<repo>.bundle     local-only branches and stashes of repos under ~/Code
 #   home/                 anything you put here is copied into ~ on restore,
 #                         at the same path; existing files are never replaced
 #
+# The backup stops while T3 Code runs or a thread is not settled.
 # Restore never overwrites newer data: Git branches that exist are skipped,
-# home/ uses --ignore-existing, replaced Stream Deck folders are kept aside.
+# home/ and history/ files use --ignore-existing, replaced Stream Deck folders
+# are kept aside, and the T3 database is restored only if T3 Code has not been
+# used on the new Mac.
 set -euo pipefail
 
 [[ $# -eq 2 && ( $1 == backup || $1 == restore ) ]] || {
@@ -30,12 +38,68 @@ dir=$(cd -- "$dir" && pwd) || { echo "No such folder: $2" >&2; exit 2; }
 sd="$HOME/Library/Application Support/com.elgato.StreamDeck"
 t3="$HOME/.t3/userdata"
 t3_files=(settings.json client-settings.json keybindings.json themes)
+db="$t3/statev2.sqlite"
+tmp=""
+trap '[[ -n $tmp ]] && rm -rf "$tmp"' EXIT
+
+# Tables in the T3 database that hold sign-ins, pairing codes, linked machines
+# or webhook data. The backup empties them in its copy.
+t3_clear_tables=(auth_sessions auth_pairing_links auth_connect_devices peer_environment_links
+  scheduled_task_webhook_deliveries scheduled_task_webhook_pending
+  scheduled_task_webhook_relay_deliveries scheduled_task_webhook_replay_keys
+  workflow_waits workflow_hooks)
+# Tables whose names match the credential check below, checked by hand: no credentials.
+t3_reviewed_tables=(scheduled_tasks provider_session_runtime projection_thread_sessions
+  orchestration_v2_projection_provider_sessions
+  orchestration_v2_projection_provider_session_bindings issue_tracker_accounts)
 
 say() { printf '\n==> %s\n' "$*"; }
 
 ai_apps_running() {
   pgrep -x claude >/dev/null || pgrep -x codex >/dev/null ||
     pgrep -f '/Applications/(ChatGPT|Codex|T3 Code)[^/]*\.app/Contents/MacOS/' >/dev/null
+}
+
+t3_running() { # the app, or anything else that has the database open
+  pgrep -f '/T3 Code[^/]*\.app/Contents/MacOS/' >/dev/null ||
+    [[ -e $db && -n $(lsof -t -- "$db" 2>/dev/null) ]]
+}
+
+t3_unsettled() { # prints threads that are not settled and runs not finished
+  sqlite3 "$db" "
+    SELECT '  not settled: ' || coalesce(title, thread_id) FROM orchestration_v2_projection_threads
+      WHERE deleted_at IS NULL AND json_extract(payload_json, '\$.settledAt') IS NULL;
+    SELECT DISTINCT '  still running: ' || coalesce(t.title, r.thread_id) FROM orchestration_v2_projection_runs r
+      JOIN orchestration_v2_projection_threads t USING (thread_id)
+      WHERE r.status IN ('preparing', 'queued', 'starting', 'running', 'waiting');"
+}
+
+t3_unknown_credential_tables() { # tables a newer T3 may have added; $1 = database
+  local known=" ${t3_clear_tables[*]} ${t3_reviewed_tables[*]} " t
+  sqlite3 "$1" "
+    SELECT name FROM sqlite_master WHERE type = 'table' AND (
+      name LIKE 'auth%' OR name LIKE '%token%' OR name LIKE '%secret%' OR
+      name LIKE '%webhook%' OR name LIKE '%peer%' OR name LIKE '%account%' OR
+      name LIKE '%credential%' OR name LIKE '%key%' OR name LIKE '%session%')
+    UNION
+    SELECT m.name FROM sqlite_master m, pragma_table_info(m.name) p
+      WHERE m.type = 'table' AND (p.name LIKE '%token%' OR p.name LIKE '%secret%' OR
+      p.name LIKE '%password%' OR p.name LIKE '%credential%' OR p.name LIKE '%api_key%');" |
+    while IFS= read -r t; do [[ $known == *" $t "* ]] || echo "  $t"; done
+}
+
+check_t3_ready() { # the backup copies T3 Code's threads only from a quiet, settled state
+  [[ -f $db ]] || return 0
+  local out
+  out=$(t3_unsettled) || { echo "Could not read the T3 Code database: $db" >&2; exit 1; }
+  if [[ -n $out ]]; then
+    printf 'Settle every T3 Code thread first, then quit T3 Code and back up again:\n%s\n' "$out" >&2
+    exit 1
+  fi
+  if t3_running; then
+    echo "Quit T3 Code (and any 't3 serve'), then back up again." >&2
+    exit 1
+  fi
 }
 
 repos() { # Git repos under ~/Code, two levels deep
@@ -71,6 +135,64 @@ backup_stream_deck() {
   mkdir -p "$dir/stream-deck"
   rsync -a --delete "$sd/ProfilesV3" "$sd/Plugins" "$dir/stream-deck/"
   ls "$sd/Plugins" >"$dir/stream-deck/plugins.txt"
+}
+
+backup_history() {
+  [[ -f $db ]] || return 0
+  say "T3 Code threads, and the Claude Code and Codex sessions they continue"
+  local h=$dir/history snap t unknown
+  mkdir -p "$h/t3" "$h/codex"
+  tmp=$(mktemp -d)
+  snap=$tmp/snapshot.sqlite
+  sqlite3 "$db" ".backup '$snap'"
+  unknown=$(t3_unknown_credential_tables "$snap")
+  if [[ -n $unknown ]]; then
+    printf 'Stopped: T3 Code has tables that may hold credentials. Check them, then add each to\nt3_clear_tables or t3_reviewed_tables in this script:\n%s\n' "$unknown" >&2
+    exit 1
+  fi
+  # Scheduled tasks are switched off in the copy; list the ones to switch on again.
+  sqlite3 "$snap" "SELECT '- ' || title FROM scheduled_tasks WHERE enabled = 1" \
+    >"$h/t3/scheduled-tasks-to-turn-on.txt"
+  {
+    for t in "${t3_clear_tables[@]}"; do
+      [[ -n $(sqlite3 "$snap" "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$t'") ]] &&
+        echo "DELETE FROM $t;"
+    done
+    echo "UPDATE scheduled_tasks SET enabled = 0, webhook_token = NULL, webhook_secret = NULL;"
+  } | sqlite3 -bail "$snap"
+  # VACUUM INTO writes a fresh file, without the pages that held the deleted rows.
+  rm -f "$h/t3/statev2.sqlite.partial"
+  sqlite3 "$snap" "VACUUM INTO '$tmp/clean.sqlite'"
+  sqlite3 "$tmp/clean.sqlite" "PRAGMA journal_mode = WAL" >/dev/null # as T3 Code keeps it
+  cp "$tmp/clean.sqlite" "$h/t3/statev2.sqlite.partial"
+  mv "$h/t3/statev2.sqlite.partial" "$h/t3/statev2.sqlite"
+  echo "T3 Code database: $(sqlite3 "$snap" "SELECT count(*) FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL") threads, sign-ins removed"
+
+  for t in attachments browser-artifacts; do
+    [[ -d $t3/$t ]] && rsync -a --delete "$t3/$t" "$h/t3/"
+  done
+  [[ -d $HOME/.t3/scratch ]] && rsync -a --delete "$HOME/.t3/scratch" "$h/t3/"
+  [[ -d $HOME/.claude/projects ]] &&
+    rsync -a --delete --exclude='*/memory/' "$HOME/.claude/projects/" "$h/claude-projects/"
+  [[ -d $HOME/.codex/sessions ]] && rsync -a --delete "$HOME/.codex/sessions" "$h/codex/"
+  # Codex archives old sessions; copy only the archived ones that T3 threads use.
+  if [[ -d $HOME/.codex/archived_sessions ]]; then
+    sqlite3 "$snap" "
+      SELECT json_extract(payload_json, '\$.nativeThreadRef.nativeId')
+        FROM orchestration_v2_projection_provider_threads
+        WHERE driver = 'codex' AND json_extract(payload_json, '\$.nativeThreadRef.nativeId') IS NOT NULL" \
+      >"$tmp/codex-ids.txt"
+    : >"$tmp/archived.txt"
+    # Guard: grep -f with an empty pattern file matches every file name.
+    if [[ -s $tmp/codex-ids.txt ]]; then
+      (cd "$HOME/.codex/archived_sessions" && ls | grep -F -f "$tmp/codex-ids.txt" || true) >"$tmp/archived.txt"
+    fi
+    mkdir -p "$h/codex/archived_sessions"
+    rsync -a --files-from="$tmp/archived.txt" "$HOME/.codex/archived_sessions/" "$h/codex/archived_sessions/"
+    echo "Codex archived sessions used by T3 threads: $(wc -l <"$tmp/archived.txt" | tr -d ' ')"
+  fi
+  rm -rf "$tmp"
+  tmp=""
 }
 
 backup_git() {
@@ -138,6 +260,42 @@ restore_stream_deck() {
   return 0
 }
 
+restore_history() {
+  local h=$dir/history marker=$t3/restored-from-backup
+  [[ -f $h/t3/statev2.sqlite ]] || return 0
+  say "T3 Code threads, and the Claude Code and Codex sessions they continue"
+  if t3_running; then
+    echo "Skipped: quit T3 Code, then run: $0 restore \"$dir\""
+    return 0
+  fi
+  mkdir -p "$t3"
+  # Replace only a database this script restored that T3 Code has not opened since.
+  if [[ -e $db && ! (-e $marker && ! $db -nt $marker && ! -e $db-wal) ]]; then
+    echo "Skipped the T3 Code database: T3 Code has been used on this Mac."
+    echo "To replace its threads with the backup: quit T3 Code, move $db* away, and run the restore again."
+  else
+    rm -f "$db" "$db-wal" "$db-shm"
+    cp "$h/t3/statev2.sqlite" "$db"
+    touch "$marker"
+    echo "Restored the T3 Code threads."
+  fi
+  local d
+  for d in attachments browser-artifacts; do
+    [[ -d $h/t3/$d ]] && rsync -a --ignore-existing "$h/t3/$d" "$t3/"
+  done
+  [[ -d $h/t3/scratch ]] && mkdir -p "$HOME/.t3" && rsync -a --ignore-existing "$h/t3/scratch" "$HOME/.t3/"
+  [[ -d $h/claude-projects ]] && mkdir -p "$HOME/.claude/projects" &&
+    rsync -a --ignore-existing "$h/claude-projects/" "$HOME/.claude/projects/"
+  for d in sessions archived_sessions; do
+    [[ -d $h/codex/$d ]] && mkdir -p "$HOME/.codex" && rsync -a --ignore-existing "$h/codex/$d" "$HOME/.codex/"
+  done
+  if [[ -s $h/t3/scheduled-tasks-to-turn-on.txt ]]; then
+    echo "T3 Code scheduled tasks are off. After you sign in to T3 Code, turn these on again:"
+    cat "$h/t3/scheduled-tasks-to-turn-on.txt"
+  fi
+  return 0
+}
+
 restore_git() {
   [[ -d "$dir/git" ]] || return 0
   say "Local-only Git work"
@@ -184,9 +342,10 @@ restore_home() {
 }
 
 if [[ $action == backup ]]; then
-  mkdir -p "$dir"
+  check_t3_ready
   backup_ai
   backup_stream_deck
+  backup_history
   backup_git
   cat >"$dir/dotfiles-restore.txt" <<TXT
 The dotfiles bootstrap restores this folder on a new Mac (migration-backup.sh).
@@ -199,9 +358,11 @@ TXT
       gitleaks dir "$d" --redact --no-banner 2>&1 | grep -E "Finding|File:|leaks found|no leaks" || true
     done
     echo "T3 keybinding entries (\"key\": \"mod+...\") are false positives."
+    echo "history/ is not scanned: it holds full conversation text. Keep the backup folder private."
   fi
 else
   restore_ai
+  restore_history
   restore_stream_deck
   restore_git
   restore_home
