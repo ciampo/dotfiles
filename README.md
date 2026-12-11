@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh |
 | `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | Node LTS, Python, pnpm, Yarn; reads `.nvmrc` and `.python-version`, not `package.json` `devEngines`. |
 | `dot_config/husky/init.sh`, `dot_huskyrc` | `~/.config/husky/init.sh`, `~/.huskyrc` | Git hook PATH for GUI Git apps (Tower, Sublime Merge): adds Homebrew and mise's shims, so hooks use the repo's Node version. Husky 9 reads `init.sh`; Husky 4–8 (Gutenberg, Calypso, WooPayments) read only `~/.huskyrc`, a one-line loader for `init.sh`. Husky 9 repos print a deprecation warning while `~/.huskyrc` exists; it is harmless. |
 | `dot_config/starship.toml` | `~/.config/starship.toml` | Prompt, plain-text symbols. |
-| `dot_config/zed/settings.json` | `~/.config/zed/settings.json` | Zed. |
+| `dot_config/zed/private_settings.json` | `~/.config/zed/settings.json` | Zed (mode 600, as Zed writes it). |
 | `dot_config/gutenberg/vscode-settings.json` | `~/.config/gutenberg/vscode-settings.json` | Copied into Gutenberg checkouts by `gut-restore`. |
 | `yt-dlp.conf` | `~/yt-dlp.conf` | Reads cookies from Chrome. |
 | `private_dot_codex/create_private_config.toml` | `~/.codex/config.toml` | Starter Codex settings and MCP servers. Written only if the file does not exist; Codex owns it afterwards. |

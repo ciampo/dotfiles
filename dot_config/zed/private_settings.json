@@ -7,6 +7,14 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "agent_servers": {
+    "codex-acp": {
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
   "terminal": {
     "font_family": "MesloLGS NF"
   },
@@ -30,6 +38,7 @@
     "monospace"
   ],
   "buffer_font_family": "Operator Mono",
+  "buffer_font_weight": 325.0,
   "file_types": {
     "json": [
       ".huskyrc",
@@ -59,7 +68,7 @@
   "preferred_line_length": 100,
   "soft_wrap": "prefer_line",
   "tab_size": 2,
-  "base_keymap": "Cursor",
+  "base_keymap": "VSCode",
   "ui_font_size": 16,
   "buffer_font_size": 16.0,
   "theme": {
