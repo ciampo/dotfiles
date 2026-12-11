@@ -5,6 +5,7 @@
 # ---------------------------------------------------------------- CLI tools
 brew "antidote"        # zsh plugin manager (see ~/.zsh_plugins.txt)
 brew "chezmoi"
+brew "composer"        # PHP dependencies (woocommerce-payments)
 brew "dockutil"        # Dock layout (run_once_after_35-dock.sh)
 brew "ffmpeg"          # used by yt-dlp
 brew "fzf"
@@ -22,7 +23,6 @@ brew "yt-dlp"
 brew "ykman"           # YubiKey
 
 # On demand:
-# brew "composer"
 # brew "ghostscript"
 # brew "imagemagick"
 # brew "tesseract"
