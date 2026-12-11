@@ -8,7 +8,8 @@
 #
 # Folder layout:
 #   dotfiles-restore.txt  marker: the bootstrap restores the folder that has it
-#   ai-config/            Claude Code memory, Codex memories, T3 Code settings
+#   ai-config/            Claude Code memory, Codex memories and automations,
+#                         ~/.local/share/pr-follow-ups (read by T3 scheduled tasks), T3 Code settings
 #   stream-deck/          Stream Deck profiles and plugins
 #   history/              T3 Code threads (a database copy without sign-ins,
 #                         scheduled tasks switched off), attachments, scratch
@@ -118,9 +119,12 @@ backup_ai() {
     rsync -a --delete --prune-empty-dirs --include='*/' --include='*/memory/**' --exclude='*' \
       "$HOME/.claude/projects/" "$dir/ai-config/claude-projects/"
   local d f
-  for d in memories memories_v2; do
+  for d in memories memories_v2 automations; do
     [[ -d "$HOME/.codex/$d" ]] && rsync -a --delete "$HOME/.codex/$d" "$dir/ai-config/codex/"
   done
+  # Files the T3 Code scheduled tasks read.
+  [[ -d "$HOME/.local/share/pr-follow-ups" ]] &&
+    rsync -a --delete "$HOME/.local/share/pr-follow-ups" "$dir/ai-config/"
   [[ -f "$HOME/.codex/memories_v2_1.sqlite" ]] &&
     sqlite3 "$HOME/.codex/memories_v2_1.sqlite" ".backup '$dir/ai-config/codex/memories_v2_1.sqlite'"
   for f in "${t3_files[@]}"; do
@@ -237,6 +241,7 @@ restore_ai() {
   [[ -d $s/claude-projects ]] && mkdir -p "$HOME/.claude/projects" && rsync -a "$s/claude-projects/" "$HOME/.claude/projects/"
   [[ -d $s/codex ]] && mkdir -p "$HOME/.codex" && rsync -a "$s/codex/" "$HOME/.codex/"
   [[ -d $s/t3 ]] && mkdir -p "$t3" && rsync -a "$s/t3/" "$t3/"
+  [[ -d $s/pr-follow-ups ]] && mkdir -p "$HOME/.local/share" && rsync -a "$s/pr-follow-ups" "$HOME/.local/share/"
   return 0
 }
 
