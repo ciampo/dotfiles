@@ -146,6 +146,9 @@ The private key is created in 1Password and never exists as a file.
    support a hybrid post-quantum key type (for example `ssh-mldsa44-ed25519`,
    OpenSSH 10.6+).
 3. Title: `GitHub`. Vault: **Private**. Save.
+   No other item in the Private vault may have this title: the dotfiles read the
+   key by title, and the 1Password CLI refuses when more than one item matches.
+   Rename other items first, for example the GitHub login to `GitHub login`.
 4. If the item shows **Configure Commit Signing**, skip it: the dotfiles write
    the Git signing configuration.
 5. Copy the **public key** from the item. On <https://github.com/settings/keys>:
