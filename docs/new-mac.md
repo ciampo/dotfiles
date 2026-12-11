@@ -24,8 +24,8 @@ Everything else is automatic. Details are in the linked sections.
 **New Mac, before the bootstrap**
 
 - [ ] Setup Assistant: account name, FileVault with a recovery key in 1Password (1).
-- [ ] Software updates, App Store sign-in and Xcode download, iCloud Keychain sync,
-      Bluetooth devices (2.1).
+- [ ] Software updates, App Store sign-in, Xcode download and licence, iCloud
+      Keychain sync, Bluetooth devices, App Management for Terminal (2.1).
 - [ ] 1Password: install, sign in, SSH agent, CLI integration (2.2).
 - [ ] GitHub SSH key in 1Password, public key on GitHub twice (2.3).
 - [ ] The 1Password `dotfiles` note (2.4).
@@ -103,10 +103,17 @@ These do not depend on the dotfiles. Do them in any order.
 2. **Command Line Tools:** in Terminal run `xcode-select --install`. The bootstrap
    also does this, but it is faster to start it now.
 3. **App Store:** sign in, then start the **Xcode** download (about 15 GB).
-   The Brewfile skips Xcode when it is already installed.
+   The Brewfile skips Xcode when it is already installed. When the download
+   finishes, open Xcode once and accept the licence, or run
+   `sudo xcodebuild -license accept`. Homebrew stops until the licence is accepted.
 4. **iCloud Keychain:** System Settings → your name → iCloud → **Passwords**:
    "Sync this Mac" on. Wi-Fi networks and Safari/system passwords come from here.
 5. **Bluetooth:** pair the mouse, keyboard and Stream Deck. Their apps install later.
+6. **Terminal can update apps:** System Settings → Privacy & Security →
+   **App Management**: turn on **Terminal** (add it with **+** if it is not in the
+   list), then quit and reopen Terminal. Without it, Homebrew cannot take over
+   apps you installed by hand (1Password, Chrome, Google Drive): it fails with a
+   long list of `chgrp: …: Operation not permitted` errors.
 
 ### 2.2 1Password
 
