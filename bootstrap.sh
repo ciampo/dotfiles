@@ -5,7 +5,13 @@
 #   curl -fsSL https://raw.githubusercontent.com/ciampo/dotfiles/main/bootstrap.sh | bash
 #
 # Safe to run again: every step checks what is already done.
+#
+# Everything runs inside main(), so bash reads the whole script before it starts.
+# Otherwise a program that reads its input (Homebrew runs some during installs)
+# swallows the rest of the script from the curl pipe and the script stops early.
 set -euo pipefail
+
+main() {
 
 say()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 wait_for_enter() { read -r -p "$1 Press Enter to continue. " _ </dev/tty; }
@@ -95,3 +101,6 @@ Next: the manual steps in docs/new-mac.md, section 4
   https://github.com/ciampo/dotfiles/blob/main/docs/new-mac.md
 Open a new terminal window to load the new shell setup.
 EOF
+}
+
+main "$@"
