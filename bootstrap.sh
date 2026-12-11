@@ -77,6 +77,13 @@ if ! grep -q 'calypso\.localhost' /etc/hosts; then
   printf '\n# wp-calypso docs/install.md\n127.0.0.1 calypso.localhost\n' | sudo tee -a /etc/hosts >/dev/null
 fi
 
+# Touch ID for sudo. sudo_local survives macOS updates; the template ships with
+# the pam_tid line commented out.
+if ! grep -qs '^auth.*pam_tid\.so' /etc/pam.d/sudo_local; then
+  say "Turning on Touch ID for sudo (asks for your Mac password)"
+  sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local >/dev/null
+fi
+
 # ------------------------------------------------------------------ 6. Dotfiles, apps, runtimes, repos
 say "Applying the dotfiles (this installs every app: it takes a while)"
 chezmoi init --apply ciampo

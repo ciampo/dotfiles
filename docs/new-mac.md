@@ -307,7 +307,8 @@ It does, in order:
 5. Asks for the computer name, default `marco-mbp14-<year>`
    (scheme `marco-<model><size>-<year>`), and sets it (asks for your Mac password).
    Adds `127.0.0.1 calypso.localhost` to `/etc/hosts` (wp-calypso
-   `docs/install.md`).
+   `docs/install.md`). Turns on Touch ID for `sudo` (`/etc/pam.d/sudo_local`,
+   kept across macOS updates).
 6. Runs `chezmoi init --apply ciampo`:
    - writes the dotfiles (zsh, Git, SSH, mise, starship, Zed, yt-dlp, and the
      Husky files that let Git hooks find Node when Tower or Sublime Merge commits);
