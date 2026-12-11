@@ -338,7 +338,16 @@ restore_git() {
 restore_home() {
   [[ -d "$dir/home" ]] || return 0
   say "Files from home/ (existing files are kept)"
-  rsync -a --ignore-existing --exclude .DS_Store "$dir/home/" "$HOME/"
+  # .fcpcache: iMovie's cache link (.fcpcache -> .), which Google Drive serves as
+  # an empty link; iMovie recreates it. Exit 23/24: some files were not copied;
+  # rsync names them above, and a failed personal file must not stop the bootstrap.
+  local rc=0
+  rsync -a --ignore-existing --exclude .DS_Store --exclude .fcpcache "$dir/home/" "$HOME/" || rc=$?
+  if ((rc == 23 || rc == 24)); then
+    echo "Some files in home/ were not copied (see the errors above). Copy them by hand from: $dir/home"
+  elif ((rc != 0)); then
+    return "$rc"
+  fi
 }
 
 if [[ $action == backup ]]; then
