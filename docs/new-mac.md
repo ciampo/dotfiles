@@ -386,7 +386,9 @@ cmux, Audio Hijack, Loopback, Cap.
    (section 4.5).
 2. Sign in: `claude`, `codex`, the ChatGPT and Claude apps, T3 Code.
    T3 Code then:
-   - sign in to T3 Connect and link this Mac, if you use remote access;
+   - sign in to T3 Connect and link this Mac, if you use remote access. A login
+     item from this repo (`local.t3-keep-awake`) keeps the Mac awake while
+     T3 Code is open and the Mac is on power; keep the lid open;
    - turn the scheduled tasks back on. The restore output lists the ones that
      were on (also in `history/t3/scheduled-tasks-to-turn-on.txt` in the backup).
      They come back switched off, so they cannot run before the repos and

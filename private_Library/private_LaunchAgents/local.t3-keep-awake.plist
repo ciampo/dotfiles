@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.t3-keep-awake</string>
+  <!-- Managed by chezmoi. Keeps the Mac awake for T3 Code remote sessions: waits for T3 Code, then blocks system sleep on AC power (-s) until it quits (-w). The display can still sleep. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>until pid=$(/usr/bin/pgrep -o -f "^/Applications/T3 Code[^/]*/Contents/MacOS/T3 Code"); do sleep 15; done; exec /usr/bin/caffeinate -s -w "$pid"</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+</dict>
+</plist>

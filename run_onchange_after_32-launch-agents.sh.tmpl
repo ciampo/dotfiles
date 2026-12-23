@@ -1,0 +1,14 @@
+#!/bin/bash
+# Loads the T3 Code keep-awake login item. Runs again whenever its plist changes.
+# plist hash: {{ include "private_Library/private_LaunchAgents/local.t3-keep-awake.plist" | sha256sum }}
+set -euo pipefail
+
+label="local.t3-keep-awake"
+domain="gui/$(id -u)"
+
+# --wait returns once the old copy is gone; loading a new one before that fails.
+if launchctl print "$domain/$label" >/dev/null 2>&1; then
+  launchctl bootout --wait "$domain/$label"
+fi
+launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"
+echo "Keep-awake for T3 Code loaded."
