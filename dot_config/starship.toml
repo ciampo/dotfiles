@@ -1,5 +1,8 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
+# PHP and other version checks can take over 500 ms on a cold start.
+command_timeout = 1000
+
 # Plain-text symbols: no Nerd Font needed, so the prompt looks the same in
 # cmux, Terminal, VS Code and Zed.
 [git_branch]
